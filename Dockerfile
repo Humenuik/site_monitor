@@ -10,5 +10,4 @@ COPY alembic.ini .
 # Install
 RUN pip install --no-cache-dir .
 
-ENTRYPOINT ["sh", "-c"]
-CMD ["alembic upgrade head && sms service start"]
+CMD ["sh", "-c", "alembic upgrade head && sms service start"]

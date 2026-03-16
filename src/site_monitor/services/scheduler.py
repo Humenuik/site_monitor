@@ -6,7 +6,6 @@ from datetime import datetime, timedelta, timezone
 from uuid import UUID
 
 import asyncpg
-from apscheduler.jobstores.sqlalchemy import SQLAlchemyJobStore
 from apscheduler.schedulers.asyncio import AsyncIOScheduler
 
 from site_monitor.config import settings
@@ -62,18 +61,11 @@ class MonitoringScheduler:
         if self._running:
             return
 
-        # Use PostgreSQL job store so schedules survive restarts
-        jobstore_url = settings.database_url.replace(
-            "postgresql://", "postgresql+psycopg://", 1
-        )
-        jobstores = {
-            "default": SQLAlchemyJobStore(
-                url=jobstore_url,
-                tablename="apscheduler_jobs",
-            ),
-        }
-
-        self._ap_scheduler = AsyncIOScheduler(jobstores=jobstores)
+        # In-memory job store for the periodic timer jobs.
+        # The actual monitoring schedule lives in the monitoring_schedule
+        # DB table — APScheduler just drives the polling loop. On restart,
+        # the loop resumes and picks up where it left off from the DB.
+        self._ap_scheduler = AsyncIOScheduler()
 
         # replace_existing=True ensures jobs update cleanly on restart
         # instead of raising "job already exists" errors
