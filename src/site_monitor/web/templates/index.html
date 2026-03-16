@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Site Monitor System</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1><span>SMS</span> Site Monitor</h1>
+      <div style="display:flex;gap:8px;">
+        <div class="form-row" style="margin:0;">
+          <input type="text" id="domain-input" placeholder="example.com" style="width:260px;">
+          <button class="btn btn-primary" onclick="addDomain()">Add Domain</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="domains">Domains</button>
+      <button class="tab" data-tab="detail" style="display:none;">Domain Detail</button>
+      <button class="tab" data-tab="errors">Errors</button>
+      <button class="tab" data-tab="report">Report</button>
+    </nav>
+
+    <!-- Domains list -->
+    <div id="section-domains" class="section active">
+      <div id="domains-list"></div>
+    </div>
+
+    <!-- Domain detail -->
+    <div id="section-detail" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h2 id="detail-domain-name"></h2>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-sm" onclick="triggerCrawl(currentDomain)">Re-crawl</button>
+            <button class="btn btn-sm" onclick="switchTab('domains')">Back</button>
+          </div>
+        </div>
+        <div id="detail-stats" class="stats"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Monitoring Tiers</h2>
+        </div>
+        <div class="table-wrap" id="tier-breakdown"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>URL Catalog <span id="catalog-count" style="font-size:13px;color:var(--text-muted);font-weight:400;margin-left:8px;"></span></h2>
+          <div class="filter-bar">
+            <div class="filter-group">
+              <label class="filter-label" for="filter-type">Type</label>
+              <select id="filter-type" multiple size="1" onchange="filterCatalog()" aria-label="Filter by URL type">
+                <option value="">All types</option>
+                <option value="page">Pages</option>
+                <option value="image">Images</option>
+                <option value="css">CSS</option>
+                <option value="js">JavaScript</option>
+                <option value="font">Fonts</option>
+                <option value="document">Documents</option>
+                <option value="api">API</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label class="filter-label" for="filter-tier">Priority</label>
+              <select id="filter-tier" multiple size="1" onchange="filterCatalog()" aria-label="Filter by priority tier">
+                <option value="">All tiers</option>
+                <option value="1">T1 Critical</option>
+                <option value="2">T2 Important</option>
+                <option value="3">T3 Low</option>
+                <option value="4">T4 Rarely</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label class="filter-label" for="filter-status">Status Code</label>
+              <select id="filter-status" multiple size="1" onchange="filterCatalog()" aria-label="Filter by HTTP status code">
+                <option value="">All statuses</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label class="filter-label">&nbsp;</label>
+              <button class="btn btn-sm" onclick="clearFilters()">Clear filters</button>
+            </div>
+          </div>
+        </div>
+        <div id="recheck-bar" class="recheck-bar" style="display:none;">
+          <span id="recheck-count" style="font-size:13px;font-weight:500;"></span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-primary" onclick="recheckSelected()">Recheck selected</button>
+            <button class="btn btn-sm" onclick="recheckFiltered()">Recheck all visible</button>
+            <button class="btn btn-sm" onclick="recheckAll()">Recheck entire domain</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="catalog-table"></div>
+      </div>
+    </div>
+
+    <!-- Errors -->
+    <div id="section-errors" class="section">
+      <div id="errors-content"></div>
+    </div>
+
+    <!-- Report -->
+    <div id="section-report" class="section">
+      <div id="report-content"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

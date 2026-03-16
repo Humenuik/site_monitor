@@ -1,0 +1,60 @@
+x-sms-env: &sms-env
+  DATABASE_URL: postgresql://${PG_USER:-sms}:${PG_PASS:-sms_dev}@postgres:5432/site_monitor
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  ALERT_WEBHOOK_URL: ${ALERT_WEBHOOK_URL:-}
+  ALERT_FAILURE_THRESHOLD: ${ALERT_FAILURE_THRESHOLD:-3}
+  ALERT_RECOVERY: ${ALERT_RECOVERY:-true}
+  DAILY_REPORT_HOUR: ${DAILY_REPORT_HOUR:-0}
+
+services:
+  postgres:
+    image: timescale/timescaledb:latest-pg15
+    ports:
+      - "5432"
+    environment:
+      POSTGRES_DB: site_monitor
+      POSTGRES_USER: ${PG_USER:-sms}
+      POSTGRES_PASSWORD: ${PG_PASS:-sms_dev}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${PG_USER:-sms}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  monitor:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *sms-env
+    restart: always
+
+  web:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *sms-env
+    command: "alembic upgrade head && sms web --host 0.0.0.0 --port 8080"
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    restart: always
+
+  # One-off CLI commands: docker-compose run --rm cli sms domain add example.com
+  cli:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      <<: *sms-env
+    entrypoint: []
+    profiles:
+      - cli
+
+volumes:
+  pgdata:

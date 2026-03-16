@@ -1,0 +1,27 @@
+[Unit]
+Description=Site Monitor System
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=sms
+WorkingDirectory=/opt/site-monitor
+ExecStart=/opt/site-monitor/.venv/bin/sms service start
+Restart=always
+RestartSec=10
+Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=/opt/site-monitor/.env
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=sms-monitor
+
+# Hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/site-monitor
+
+[Install]
+WantedBy=multi-user.target
